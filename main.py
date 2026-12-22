@@ -36,6 +36,12 @@ MAX_HOLD_BARS = 30
 COOLDOWN_BARS = 4
 ROTATE_EVERY = 6
 CASH_RESERVE = 0.04      # fraction of equity always left unspent on buys
+# Pacing-fallback checkpoints: (tradable bar, minimum orders sent by then).
+# Spaced 12 bars apart and ending at bar 54 so the last forced trade still
+# has room to fill (1-bar latency) well before the 72-bar window closes,
+# while the 4/6/8 ladder only intervenes if natural trading fell short of
+# the >=8-trade guardrail -- it never adds trades to an already-active bot.
+PACING_CHECKPOINTS = ((30, 4), (42, 6), (54, 8))
 
 closes = {}        # symbol -> [close, ...] one entry per batch (None if absent)
 entry_seq = {}     # symbol -> seq when its buy was sent (approx. entry bar)
@@ -109,12 +115,24 @@ def features(symbol):
             "score": score}
 
 
+def _median(values):
+    """Median of a non-empty iterable; deterministic (sorted, no sampling).
+
+    Breadth uses the median 6h return rather than the mean so one vertical
+    outlier among the seven symbols cannot flip the whole regime gate.
+    """
+    ordered = sorted(values)
+    mid = len(ordered) // 2
+    if len(ordered) % 2:
+        return ordered[mid]
+    return 0.5 * (ordered[mid - 1] + ordered[mid])
+
+
 def regime(feats):
     """(max positions, target weight each, min score to buy) from breadth."""
     if not feats:
         return 0, 0.0, 1.0
-    r6s = sorted(f["r6"] for f in feats)
-    median = r6s[len(r6s) // 2] if len(r6s) % 2 else 0.5 * (r6s[len(r6s) // 2 - 1] + r6s[len(r6s) // 2])
+    median = _median(f["r6"] for f in feats)
     breadth = sum(1 for f in feats if f["r6"] > 0) / len(feats)
     if breadth >= 0.57 and median > -0.002:
         return 4, 0.23, -0.002
@@ -177,9 +195,9 @@ def on_batch(state, batch):
     # --- pacing fallback: guarantee >= 8 trades ----------------------------
     # Checkpoints leave room for the fill bar; each shortfall forces one
     # small trade (buy the leader, else sell the weakest holding).
-    fallback_due = (tradable >= 30 and orders_sent + len(orders) < 4) or \
-                   (tradable >= 42 and orders_sent + len(orders) < 6) or \
-                   (tradable >= 54 and orders_sent + len(orders) < 8)
+    sent_so_far = orders_sent + len(orders)
+    fallback_due = any(tradable >= bar and sent_so_far < minimum
+                       for bar, minimum in PACING_CHECKPOINTS)
     held_after = [s for s in state.positions if s not in sold_now]
 
     # --- entries -----------------------------------------------------------
