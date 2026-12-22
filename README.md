@@ -1,8 +1,8 @@
 # Clean Hourly Solana Paper Bot
 
-![Last commit](https://img.shields.io/github/last-commit/Totoiswanto23/clean-hourly-solana-7ff27998)
-![Repo size](https://img.shields.io/github/repo-size/Totoiswanto23/clean-hourly-solana-7ff27998)
-![License](https://img.shields.io/github/license/Totoiswanto23/clean-hourly-solana-7ff27998)
+[![make.fun · u-luna-dev-clean-hourly-solana-7ff27998](https://make.fun/badge/u-luna-dev-clean-hourly-solana-7ff27998.svg)](https://make.fun/bounty/u-luna-dev-clean-hourly-solana-7ff27998?utm_source=github&utm_medium=readme&utm_campaign=u-luna-dev-clean-hourly-solana-7ff27998)
+[![rank](https://make.fun/badge/u-luna-dev-clean-hourly-solana-7ff27998/Totoiswanto23/clean-hourly-solana-7ff27998/rank.svg)](https://make.fun/bounty/u-luna-dev-clean-hourly-solana-7ff27998/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-luna-dev-clean-hourly-solana-7ff27998)
+[![reward](https://make.fun/badge/u-luna-dev-clean-hourly-solana-7ff27998/Totoiswanto23/clean-hourly-solana-7ff27998/reward.svg)](https://make.fun/bounty/u-luna-dev-clean-hourly-solana-7ff27998?utm_source=github&utm_medium=readme&utm_campaign=u-luna-dev-clean-hourly-solana-7ff27998)
 
 A deterministic, long-only paper-trading bot for the make.fun
 **Clean Hourly Solana Paper Bot Benchmark (Dec 22)**
